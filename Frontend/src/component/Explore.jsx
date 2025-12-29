@@ -1,103 +1,145 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { FaTshirt, FaShoppingBag, FaUserTie, FaCrown } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { FaTshirt, FaUserTie, FaCrown, FaLock } from "react-icons/fa";
+import { FiArrowRight } from "react-icons/fi";
 
-const Explore = () => {
+const categories = [
+  {
+    title: "Casual Vibes",
+    key: "Casual",
+    desc: "Everyday comfort meets modern style.",
+    icon: <FaTshirt className="text-4xl text-indigo-700" />,
+    color: "from-indigo-50 to-white",
+  },
+  {
+    title: "Formal Fits",
+    key: "Office",
+    desc: "Dress to impress with tailored elegance.",
+    icon: <FaUserTie className="text-4xl text-purple-700" />,
+    color: "from-purple-50 to-white",
+  },
+  {
+    title: "Party Glam",
+    key: "Party",
+    desc: "Sparkle and shine for your next big night.",
+    icon: <FaCrown className="text-4xl text-pink-700" />,
+    color: "from-pink-50 to-white",
+  },
+  {
+    title: "Streetwear Edge",
+    key: "Vacation",
+    desc: "Bold, trendy, and effortlessly cool.",
+    icon: <FaLock className="text-4xl text-blue-700" />,
+    color: "from-blue-50 to-white",
+  },
+];
+
+const ExplorePage = () => {
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const handleCategoryClick = async (category) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login first");
+      return;
+    }
+
+    setLoading(true);
+    setRecommendations([]);
+
+    try {
+      const res = await fetch("http://localhost:5000/api/stylist/recommend", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ category }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Request failed");
+        return;
+      }
+
+      setRecommendations(data.result);
+    } catch (err) {
+      console.error(err);
+      alert("Server error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-pink-100 to-purple-200 overflow-hidden">
-      {/* Subtle background image */}
-      <div className="absolute inset-0 bg-[url('/fashion-pattern.png')] bg-cover bg-center opacity-10"></div>
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-100 px-6 py-20">
+      {/* Title */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="text-center"
+      >
+        <h2 className="text-5xl font-extrabold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+          Explore Your Style
+        </h2>
+        <p className="text-lg text-gray-600 mt-3">
+          Scroll down to discover outfit ideas for different occasions.
+        </p>
+      </motion.div>
 
-      {/* Header Section */}
-      <div className="relative z-10 text-center py-20 px-6">
-        <motion.h1
-          className="text-5xl md:text-6xl font-extrabold text-purple-800 drop-shadow-lg"
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          Explore Your Style 🌟
-        </motion.h1>
-        <motion.p
-          className="mt-6 text-lg md:text-xl max-w-3xl mx-auto text-gray-700"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-        >
-          Dive into AI-powered fashion inspiration. Discover looks tailored to your mood, event, and personality.
-        </motion.p>
-      </div>
-
-      {/* Category Cards */}
-      <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-4 gap-8 px-10 pb-24">
-        {[
-          {
-            icon: <FaTshirt className="text-5xl text-purple-600 mb-4" />,
-            title: "Casual Vibes",
-            desc: "Everyday comfort meets modern style.",
-            color: "from-purple-300 to-pink-200",
-          },
-          {
-            icon: <FaUserTie className="text-5xl text-blue-600 mb-4" />,
-            title: "Formal Fits",
-            desc: "Dress to impress with tailored elegance.",
-            color: "from-blue-200 to-purple-300",
-          },
-          {
-            icon: <FaCrown className="text-5xl text-yellow-500 mb-4" />,
-            title: "Party Glam",
-            desc: "Sparkle and shine for your next big night.",
-            color: "from-yellow-200 to-pink-300",
-          },
-          {
-            icon: <FaShoppingBag className="text-5xl text-pink-600 mb-4" />,
-            title: "Streetwear Edge",
-            desc: "Bold, trendy, and effortlessly cool.",
-            color: "from-pink-200 to-purple-300",
-          },
-        ].map((item, i) => (
+      {/* Categories */}
+      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 mt-16">
+        {categories.map((item, index) => (
           <motion.div
-            key={i}
-            whileHover={{ scale: 1.05, rotate: 1 }}
-            transition={{ duration: 0.3 }}
-            className={`rounded-2xl bg-gradient-to-br ${item.color} p-8 text-center shadow-lg backdrop-blur-md hover:shadow-2xl transform transition-all`}
+            key={index}
+            onClick={() => handleCategoryClick(item.key)}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.35, delay: index * 0.12 }}
+            whileHover={{
+              scale: 1.03,
+              y: -4,
+              boxShadow: "0 12px 30px rgba(120, 80, 200, 0.18)",
+            }}
+            className={`bg-gradient-to-br ${item.color} border border-gray-200 rounded-2xl p-6 flex items-center justify-between cursor-pointer hover:border-indigo-300`}
           >
-            {item.icon}
-            <h3 className="text-2xl font-semibold mb-3 text-gray-800">{item.title}</h3>
-            <p className="text-gray-700 mb-4">{item.desc}</p>
-            <Link
-              to="/stylist"
-              className="px-5 py-2 bg-white text-purple-700 rounded-full font-semibold shadow hover:bg-purple-600 hover:text-white transition-all"
-            >
-              Explore Now
-            </Link>
+            <div className="flex items-center gap-4">
+              {item.icon}
+              <div>
+                <h3 className="text-xl font-semibold">{item.title}</h3>
+                <p className="text-gray-600 mt-1">{item.desc}</p>
+              </div>
+            </div>
+            <FiArrowRight className="text-2xl text-gray-700" />
           </motion.div>
         ))}
       </div>
 
-      {/* Bottom CTA Section */}
-      <motion.div
-        className="relative z-10 text-center pb-20"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-      >
-        <h2 className="text-3xl md:text-4xl font-bold text-purple-800 mb-4">
-          Ready for a Fashion Revolution?
-        </h2>
-        <p className="text-gray-700 mb-6">
-          Let SnapStyle’s AI curate your next outfit in seconds.
+      {/* Loading */}
+      {loading && (
+        <p className="mt-8 text-center text-gray-600">
+          Loading recommendations...
         </p>
-        <Link
-          to="/Signup"
-          className="bg-purple-700 text-white px-8 py-3 rounded-full font-semibold hover:bg-pink-500 transition-all duration-300 shadow-lg"
-        >
-          Get Started
-        </Link>
-      </motion.div>
+      )}
+
+      {/* Results */}
+      {recommendations.length > 0 && (
+        <div className="bg-gray-100 p-5 rounded mt-8 max-w-xl mx-auto">
+          <h2 className="font-bold mb-2 text-lg">Recommendations:</h2>
+          <ul className="list-disc ml-5">
+            {recommendations.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };
 
-export default Explore;
+export default ExplorePage;
