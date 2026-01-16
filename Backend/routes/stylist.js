@@ -1,22 +1,52 @@
 import express from "express";
 import { verifyToken } from "../middleware/auth.js";
+import axios from "axios";
 
 const router = express.Router();
 
-// Protected Recommendation API
-router.post("/recommend", verifyToken, (req, res) => {
-  const { category } = req.body;
+router.post("/recommend", verifyToken, async (req, res) => {
+  try {
+    const { category } = req.body;
 
-  const recommendations = {
-    Casual: ["T-shirt", "Jeans", "Sneakers"],
-    Office: ["Formal Shirt", "Trousers", "Leather Shoes"],
-    Vacation: ["Shorts", "Hawaiian Shirt", "Sandals"],
-    Party: ["Blazer", "Black Shirt", "Boots"]
-  };
+    const outfits = {
+      Casual: ["oversized t-shirt", "ripped jeans", "white sneakers"],
+      Office: ["formal shirt", "blazer", "leather shoes"],
+      Party: ["black blazer", "luxury watch", "party outfit"],
+      Vacation: ["hoodie", "cargo pants", "sneakers"]
+    };
 
-  res.status(200).json({
-    result: recommendations[category] || ["No recommendation found"]
-  });
+    const selected = outfits[category] || outfits.Casual;
+
+    const results = [];
+
+    for (let item of selected) {
+      const response = await axios.get(
+        "https://api.unsplash.com/search/photos",
+        {
+          params: {
+            query: item + " fashion",
+            per_page: 1
+          },
+          headers: {
+            Authorization: `Client-ID ${process.env.UNSPLASH_KEY}`
+          }
+        }
+      );
+
+      const photo = response.data.results[0];
+
+      results.push({
+        title: item,
+        image: photo?.urls?.regular || ""
+      });
+    }
+
+    res.json({ result: results });
+
+  } catch (error) {
+    console.error("UNSPLASH ERROR:", error.response?.data || error.message);
+    res.status(500).json({ error: "Image fetch failed" });
+  }
 });
 
 export default router;

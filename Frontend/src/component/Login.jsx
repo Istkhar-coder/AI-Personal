@@ -23,7 +23,7 @@ const Login = () => {
 
     if (res.ok) {
       localStorage.setItem("token", data.token);
-      navigate(from, { replace: true });
+      navigate("/");
     } else {
       alert(data.message);
     }

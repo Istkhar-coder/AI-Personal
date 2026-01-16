@@ -76,6 +76,7 @@ const ExplorePage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-100 px-6 py-20">
+
       {/* Title */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -129,14 +130,48 @@ const ExplorePage = () => {
 
       {/* Results */}
       {recommendations.length > 0 && (
-        <div className="bg-gray-100 p-5 rounded mt-8 max-w-xl mx-auto">
-          <h2 className="font-bold mb-2 text-lg">Recommendations:</h2>
-          <ul className="list-disc ml-5">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-16 max-w-6xl mx-auto"
+        >
+          <h2 className="text-3xl font-bold text-center mb-10 bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent">
+            AI Curated Outfits For You
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
             {recommendations.map((item, idx) => (
-              <li key={idx}>{item}</li>
+              <motion.div
+                key={idx}
+                whileHover={{ scale: 1.04 }}
+                className="bg-white rounded-2xl shadow-lg overflow-hidden border hover:border-indigo-400 transition"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="w-full h-64 object-cover"
+                />
+
+                <div className="p-5">
+                  <h3 className="font-semibold text-lg mb-2">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-sm text-gray-500 mb-4">
+                    Styled by SnapStyle AI for your perfect look
+                  </p>
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-indigo-600 font-bold">AI Pick</span>
+                    <button className="px-4 py-2 bg-indigo-600 text-white rounded-full text-sm hover:bg-indigo-700 transition">
+                      Try Look
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
             ))}
-          </ul>
-        </div>
+          </div>
+        </motion.div>
       )}
     </div>
   );

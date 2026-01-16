@@ -2,9 +2,6 @@ import React from "react";
 import { Navbar } from "./component/NavBar";
 import { useEffect } from "react";
 const App = () => {
-  //    useEffect(() => {
-  //   localStorage.removeItem("token");
-  // }, []);
   return (
     <div className="relative min-h-screen text-gray-900 overflow-hidden">
       <video

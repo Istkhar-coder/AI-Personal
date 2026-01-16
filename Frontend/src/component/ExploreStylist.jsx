@@ -12,42 +12,42 @@ const ExploreStylist = () => {
     { title: "Vacation", icon: <FaUmbrellaBeach /> },
     { title: "Party", icon: <FaGlassCheers /> },
   ];
-  
+
   const handleCategoryClick = async (category) => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    alert("Please login first");
-    return;
-  }
-
-  setLoading(true);
-  setRecommendations([]);
-
-  try {
-    const res = await fetch("http://localhost:5000/api/stylist/recommend", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({ category })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      alert(data.message || "Request failed");
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login first");
       return;
     }
 
-    setRecommendations(data.result);
-  } catch (err) {
-    console.error(err);
-    alert("Server error");
-  } finally {
-    setLoading(false);
-  }
-};
+    setLoading(true);
+    setRecommendations([]);
+
+    try {
+      const res = await fetch("http://localhost:5000/api/stylist/recommend", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ category })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Request failed");
+        return;
+      }
+
+      setRecommendations(data.result);
+    } catch (err) {
+      console.error(err);
+      alert("Server error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
 
@@ -71,15 +71,31 @@ const ExploreStylist = () => {
       {loading && <p>Loading suggestions...</p>}
 
       {recommendations.length > 0 && (
-        <div className="bg-gray-100 p-5 rounded">
-          <h2 className="font-bold mb-2">Recommendations:</h2>
-          <ul className="list-disc ml-5">
+        <div className="mt-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {recommendations.map((item, idx) => (
-              <li key={idx}>{item}</li>
+              <div
+                key={idx}
+                className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="w-full h-64 object-cover"
+                />
+
+                <div className="p-4">
+                  <h3 className="font-bold text-lg">{item.title}</h3>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Styled by SnapStyle AI
+                  </p>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       )}
+
     </div>
   );
 };
